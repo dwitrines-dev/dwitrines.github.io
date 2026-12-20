@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konverter Cepat — 4D ke Mistik Lama, Mistik Baru &amp; Index</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --lama-bg: #fef3c7;
+      --lama-text: #92400e;
+      --baru-bg: #e0f2fe;
+      --baru-text: #075985;
+      --index-bg: #dcfce7;
+      --index-text: #166534;
+      --accent-bg: #ede9fe;
+      --accent-text: #5b21b6;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      min-height: 100vh;
+      padding: 16px 12px 28px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .number-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-align: center;
+      padding: 10px 8px 10px 18px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .number-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .number-input::placeholder {
+      color: #cbd5e1;
+      letter-spacing: 0.3em;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 12px 18px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      flex-shrink: 0;
+    }
+
+    button:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .badge-lama {
+      background: var(--lama-bg);
+      color: var(--lama-text);
+    }
+
+    .badge-baru {
+      background: var(--baru-bg);
+      color: var(--baru-text);
+    }
+
+    .badge-index {
+      background: var(--index-bg);
+      color: var(--index-text);
+    }
+
+    .badge-combo {
+      background: var(--accent-bg);
+      color: var(--accent-text);
+    }
+
+    .result-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text);
+      line-height: 1.2;
+      padding-left: 0.18em;
+    }
+
+    .result-value.empty {
+      color: #cbd5e1;
+    }
+
+    .combo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .combo-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .combo-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .combo-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .combo-rank {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .combo-recipe {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .combo-digits {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .combo-digits.empty {
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 520px) {
+      .combo-list {
+        grid-template-columns: 1fr;
+      }
+
+      .result-value {
+        font-size: 1.25rem;
+        letter-spacing: 0.12em;
+        padding-left: 0.12em;
+      }
+
+      .number-input {
+        font-size: 1.55rem;
+        letter-spacing: 0.24em;
+        padding-left: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Konverter Cepat</h1>
+      <p>Angka 4D → Mistik Lama, Mistik Baru, Index &amp; 16 variasi kombinasi</p>
+    </header>
+
+    <section class="card" aria-label="Input Angka 4D">
+      <div class="input-row">
+        <input
+          id="angkaInput"
+          class="number-input"
+          type="text"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="0000"
+          autocomplete="off"
+          aria-label="Masukkan 4 digit angka"
+        >
+        <button type="button" id="btnHapus">Hapus</button>
+      </div>
+    </section>
+
+    <section class="results-grid" aria-label="Hasil Konversi">
+      <article class="result-card">
+        <span class="badge badge-lama">Mistik Lama</span>
+        <div id="outLama" class="result-value empty">----</div>
+      </article>
+
+      <article class="result-card">
+        <span class="badge badge-baru">Mistik Baru</span>
+        <div id="outBaru" class="result-value empty">----</div>
+      </article>
+
+      <article class="result-card">
+        <span class="badge badge-index">Index</span>
+        <div id="outIndex" class="result-value empty">----</div>
+      </article>
+    </section>
+
+    <section class="card" aria-label="16 Variasi Kombinasi">
+      <div class="combo-header">
+        <h2 class="section-title">16 Variasi Kombinasi</h2>
+        <span id="comboHint" class="badge badge-combo">As · Kop · Kep · Ek</span>
+      </div>
+      <div id="comboList" class="combo-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const MISTIK_LAMA = {
+      '0': '1', '1': '0',
+      '2': '5', '5': '2',
+      '3': '8', '8': '3',
+      '4': '7', '7': '4',
+      '6': '9', '9': '6'
+    };
+
+    const MISTIK_BARU = {
+      '0': '8', '8': '0',
+      '1': '7', '7': '1',
+      '2': '6', '6': '2',
+      '3': '9', '9': '3',
+      '4': '5', '5': '4'
+    };
+
+    const INDEX_MAP = {
+      '0': '5', '5': '0',
+      '1': '6', '6': '1',
+      '2': '7', '7': '2',
+      '3': '8', '8': '3',
+      '4': '9', '9': '4'
+    };
+
+    const MAPS = {
+      ML: MISTIK_LAMA,
+      MB: MISTIK_BARU,
+      IDX: INDEX_MAP
+    };
+
+    const SRC_SHORT = ['As', 'Kop', 'Kep', 'Ek'];
+
+    // 14 kombinasi + 2 kombinasi sebelumnya = 16 saran
+    const COMBO_SUGGESTIONS = [
+      [[2, 'ML'],  [1, 'IDX'], [1, 'ML'],  [3, 'IDX']],
+      [[3, 'IDX'], [2, 'MB'],  [3, 'ML'],  [0, 'MB']],
+      [[0, 'ML'],  [1, 'ML'],  [1, 'MB'],  [0, 'ML']],
+      [[2, 'MB'],  [0, 'MB'],  [2, 'IDX'], [1, 'MB']],
+      [[0, 'IDX'], [2, 'IDX'], [2, 'IDX'], [0, 'MB']],
+      [[2, 'MB'],  [1, 'MB'],  [2, 'IDX'], [0, 'MB']],
+      [[3, 'IDX'], [0, 'IDX'], [1, 'MB'],  [3, 'IDX']],
+      [[0, 'IDX'], [0, 'MB'],  [0, 'MB'],  [1, 'MB']],
+      [[1, 'ML'],  [1, 'IDX'], [3, 'IDX'], [0, 'MB']],
+      [[0, 'MB'],  [0, 'IDX'], [1, 'MB'],  [0, 'MB']],
+      [[3, 'IDX'], [3, 'IDX'], [2, 'ML'],  [2, 'ML']],
+      [[1, 'ML'],  [2, 'MB'],  [1, 'MB'],  [2, 'IDX']],
+      [[1, 'MB'],  [3, 'MB'],  [3, 'ML'],  [2, 'IDX']],
+      [[0, 'IDX'], [1, 'ML'],  [3, 'MB'],  [3, 'MB']],
+      [[3, 'ML'],  [2, 'ML'],  [3, 'IDX'], [3, 'IDX']],
+      [[3, 'IDX'], [1, 'MB'],  [3, 'ML'],  [1, 'MB']]
+    ];
+
+    const angkaInput = document.getElementById('angkaInput');
+    const outLama = document.getElementById('outLama');
+    const outBaru = document.getElementById('outBaru');
+    const outIndex = document.getElementById('outIndex');
+    const comboList = document.getElementById('comboList');
+    const comboHint = document.getElementById('comboHint');
+
+    function convertDigits(str, map) {
+      return str.split('').map((d) => map[d]).join('');
+    }
+
+    function applyShiftRule(str, rule) {
+      if (str.length < 4) return '----';
+      let out = '';
+      for (let p = 0; p < 4; p++) {
+        out += MAPS[rule[p][1]][str[rule[p][0]]];
+      }
+      return out;
+    }
+
+    function renderCombos(clean) {
+      const ready = clean.length === 4;
+      comboHint.textContent = (clean.length > 0 && clean.length < 4)
+        ? 'Lengkapi 4 digit (' + clean.length + '/4)'
+        : 'As · Kop · Kep · Ek';
+      comboList.innerHTML = COMBO_SUGGESTIONS.map((rule, idx) => {
+        const val = applyShiftRule(clean, rule);
+        const recipeText = rule.map(([s, m]) => SRC_SHORT[s] + '(' + m + ')').join('·');
+        return (
+          '<article class="combo-item">' +
+            '<div class="combo-meta">' +
+              '<span class="combo-rank">#' + (idx + 1) + '</span>' +
+              '<span class="combo-recipe">' + recipeText + '</span>' +
+            '</div>' +
+            '<div class="combo-digits' + (ready ? '' : ' empty') + '">' + val + '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    function renderResults() {
+      const clean = angkaInput.value.replace(/\D/g, '').slice(0, 4);
+      if (angkaInput.value !== clean) {
+        angkaInput.value = clean;
+      }
+
+      if (!clean) {
+        [outLama, outBaru, outIndex].forEach((el) => {
+          el.textContent = '----';
+          el.classList.add('empty');
+        });
+        renderCombos('');
+        return;
+      }
+
+      outLama.textContent = convertDigits(clean, MISTIK_LAMA);
+      outBaru.textContent = convertDigits(clean, MISTIK_BARU);
+      outIndex.textContent = convertDigits(clean, INDEX_MAP);
+      [outLama, outBaru, outIndex].forEach((el) => el.classList.remove('empty'));
+
+      renderCombos(clean);
+    }
+
+    angkaInput.addEventListener('input', renderResults);
+
+    document.getElementById('btnHapus').addEventListener('click', () => {
+      angkaInput.value = '';
+      renderResults();
+      angkaInput.focus();
+    });
+
+    renderResults();
+  </script>
+</body>
+</html>
